@@ -183,7 +183,7 @@ sharebite/
 
 ---
 
-## Key Technical Highlights (for interviews)
+## Key Technical Highlights
 
 - **Haversine distance** in a native JPA query — returns nearby listings sorted by real geographic distance
 - **State machine** — listing status (`AVAILABLE → RESERVED → PICKED_UP / EXPIRED / CANCELLED`) with reservation guard preventing double-booking
@@ -195,4 +195,3 @@ sharebite/
 
 ---
 
-*Built for MVJ College of Engineering — Industry Readiness Internship Portfolio, 2026.*
