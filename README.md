@@ -1,69 +1,275 @@
-ShareBite 🌿 — Community Food Sharing Platform
+# 🍽️ ShareBite - Community Food Sharing Platform
 
-ShareBite connects people who have surplus food with nearby people who need it — before it goes to waste. Hostel students, cafes, and restaurants post leftover food with a live expiry timer. Nearby users see it on a map, reserve it in one click, and confirm pickup with a QR code or OTP.
+<p align="center">
+  <b>Reducing food waste by connecting food donors with nearby people in need.</b>
+</p>
 
-Built as a full-stack portfolio project by Joshitha (1MJ22CS082), MVJ College of Engineering.
+---
 
-What it does
-Post surplus food with photo, quantity, food type, and expiry timer
-Browse nearby listings on a live Leaflet.js map sorted by distance
-Reserve food before it expires (one reserver at a time — no double booking)
-Confirm pickup via 6-digit OTP or QR code scan
-Chat between donor and receiver tied to each reservation
-Rate each other after pickup — builds a community trust score
-Dashboard shows meals shared, CO₂ saved, water saved
-Admin panel for moderation, reports, and platform stats
-Auto-expire listings via background scheduled job
-Role-based access: Donor, Receiver, Admin
-Tech Stack
-Layer	Technology
-Backend	Java 23, Spring Boot 3.3
-Security	Spring Security + JWT (stateless)
-Database	MySQL 8 + Spring Data JPA
-ORM	Hibernate
-Frontend	HTML, CSS, JavaScript, Bootstrap 5
-Maps	Leaflet.js + OpenStreetMap
-QR Code	ZXing library
-Build	Maven
-How to run
+## 📌 Overview
 
-Requirements: Java 17+, Maven, MySQL 8
+ShareBite is a full-stack community-driven food sharing platform that helps reduce food waste by allowing individuals, students, restaurants, cafés, and event organizers to share surplus food with nearby users.
 
-bash
-# 1. Create database
-mysql -u root -p sharebite_db < src/main/resources/db/schema.sql
+The platform enables donors to post available food before it expires, while receivers can browse nearby listings, reserve food, communicate with donors, and confirm pickup.
 
-# 2. Set your MySQL password in
+---
+
+## 🚀 Features
+
+### 👤 User Management
+- User Registration & Login
+- JWT Authentication
+- Secure Password Encryption (BCrypt)
+- User Roles (Donor / Receiver / Admin)
+- Profile Management
+
+### 🍱 Food Listings
+- Create Food Listings
+- Edit/Delete Listings
+- Upload Multiple Food Images
+- Food Category (Veg / Non-Veg / Vegan)
+- Servings Count
+- Pickup Instructions
+- Expiry Time
+- Listing Status
+
+### 📍 Location-Based Search
+- Nearby Food Discovery
+- Location Coordinates
+- Distance Calculation
+- Nearby Listings within Radius
+
+### 🤝 Reservation System
+- Reserve Food
+- Reservation Status Tracking
+- Pickup Confirmation
+- Reservation History
+
+### ⭐ Trust & Rating
+- User Ratings
+- Trust Score
+- Activity History
+
+### 💬 Communication
+- Notifications
+- Messaging System
+- Food Pickup Updates
+
+### 🛡️ Security
+- Spring Security
+- JWT Authentication
+- Role-Based Authorization
+- Secure REST APIs
+
+---
+
+# 🛠️ Tech Stack
+
+## Backend
+- Java 23
+- Spring Boot
+- Spring Security
+- Spring Data JPA
+- Hibernate
+- Maven
+- JWT Authentication
+
+## Frontend
+- HTML5
+- CSS3
+- JavaScript
+- Bootstrap 5
+
+## Database
+- MySQL
+
+## Build Tool
+- Maven
+
+## IDE
+- IntelliJ IDEA
+
+---
+
+# 📂 Project Structure
+
+```
+sharebite
+│
+├── src
+│   ├── main
+│   │   ├── java
+│   │   │   └── com.sharebite
+│   │   │       ├── config
+│   │   │       ├── controller
+│   │   │       ├── dto
+│   │   │       ├── entity
+│   │   │       ├── repository
+│   │   │       ├── security
+│   │   │       ├── service
+│   │   │       ├── util
+│   │   │       └── ShareBiteApplication.java
+│   │   │
+│   │   └── resources
+│   │       ├── static
+│   │       ├── templates
+│   │       ├── db
+│   │       └── application.properties
+│   │
+│   └── test
+│
+└── pom.xml
+```
+
+---
+
+# 🗄️ Database
+
+Main Tables
+
+- Users
+- Roles
+- Food Listings
+- Food Images
+- Reservations
+- Messages
+- Ratings
+- Notifications
+- Trust Scores
+- Activity History
+- Reports
+
+---
+
+# ⚙️ Installation
+
+## Clone Repository
+
+```bash
+git clone https://github.com/YOUR_USERNAME/sharebite.git
+```
+
+---
+
+## Navigate
+
+```bash
+cd sharebite
+```
+
+---
+
+## Create Database
+
+```sql
+CREATE DATABASE sharebite_db;
+```
+
+---
+
+## Configure Database
+
+Update
+
+```
 src/main/resources/application.properties
+```
 
-# 3. Run
+```
+spring.datasource.username=YOUR_USERNAME
+spring.datasource.password=YOUR_PASSWORD
+```
+
+---
+
+## Run
+
+```bash
+mvn clean install
+```
+
+```bash
 mvn spring-boot:run
+```
 
-# 4. Open
+---
+
+Open
+
+```
 http://localhost:8080
-Project Structure
-src/main/java/com/sharebite/
-├── controller/     → REST API endpoints
-├── service/        → Business logic
-├── repository/     → Database queries (JPA + native SQL)
-├── entity/         → 13 JPA mapped tables
-├── security/       → JWT filter, BCrypt, role-based access
-├── config/         → Security config, scheduled expiry job
-├── dto/            → Request/Response objects
-└── util/           → Haversine geo-distance, QR generator
+```
 
-src/main/resources/static/
-├── index.html          → Landing page
-├── browse.html         → Map + listings
-├── listing.html        → Detail + reserve + chat
-├── create-listing.html → Post food form
-├── dashboard.html      → User stats + impact
-├── notifications.html  → Alerts
-└── admin.html          → Admin panel
-Key Features (for interviewers)
-Haversine formula in native SQL — real geographic distance sorting
-State machine — listing moves through AVAILABLE → RESERVED → PICKED_UP → EXPIRED
-JWT stateless auth — no sessions, token in every request header
-Scheduled jobs — auto-expire listings, send reminders 30 min before expiry
-QR + OTP pickup — prevents fake confirmations
-Trust score system — builds over successful donations and pickups
+---
+
+# 🔐 Security
+
+- BCrypt Password Encryption
+- JWT Authentication
+- Spring Security
+- Role-Based Access Control
+- Secure REST APIs
+
+---
+
+# 📸 Screenshots
+
+
+
+- Home Page
+- Registration
+- Login
+- Dashboard
+- Food Listings
+- Reservation
+- Profile
+
+---
+
+# 🚧 Current Status
+
+This project is under active development.
+
+### Completed
+
+- Spring Boot Setup
+- Authentication Module
+- User Management
+- Food Listing Module
+- Database Design
+- JWT Security
+- REST APIs
+- Frontend Integration
+
+ ### In Progress
+
+- Dashboard Enhancements
+- Messaging Module
+- Notification System
+- Image Upload Improvements
+- UI Polish 
+
+---
+
+# 🎯 Future Enhancements
+
+- Google Maps Integration
+- Real-Time Chat (WebSocket)
+- Email Notifications
+- AI-Based Food Recommendations
+- QR Code Pickup Verification
+- Mobile Application
+- Cloud Deployment
+- Docker Support
+
+---
+
+
+
+# 📄 License
+
+This project is developed for educational and learning purposes.
+
+---
+
+## ⭐ If you like this project, consider giving it a star.
