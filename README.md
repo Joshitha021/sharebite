@@ -271,5 +271,3 @@ This project is under active development.
 This project is developed for educational and learning purposes.
 
 ---
-
-## ⭐ If you like this project, consider giving it a star.
