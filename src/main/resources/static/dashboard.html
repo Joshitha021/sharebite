@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard — ShareBite</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="/css/style.css" rel="stylesheet">
+<style>
+  .stat-card { text-align: center; padding: 24px 16px; }
+  .stat-card .num { font-family: var(--font-display); font-size: 2.2rem; font-weight: 700; color: var(--color-forest-700); }
+  .stat-card .lbl { font-size: 0.82rem; color: var(--color-charcoal-600); font-weight: 500; }
+  .trust-bar { height: 8px; border-radius: 4px; background: var(--color-sage-100); }
+  .trust-fill { height: 100%; border-radius: 4px; background: var(--color-moss-500); transition: width 0.8s ease; }
+</style>
+</head>
+<body>
+
+<nav class="sb-nav">
+  <div class="container d-flex justify-content-between align-items-center">
+    <a href="/index.html" class="brand">Share<span>Bite</span></a>
+    <div id="sb-nav-right" class="d-flex align-items-center"></div>
+  </div>
+</nav>
+
+<div class="container py-4">
+  <div id="dashboard-content">
+    <p class="text-muted">Loading your dashboard…</p>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="/js/api.js"></script>
+<script>
+Auth.requireLogin();
+
+async function loadDashboard() {
+  try {
+    const d = await api('/dashboard');
+    render(d);
+  } catch (e) {
+    document.getElementById('dashboard-content').innerHTML =
+      '<div class="alert alert-danger">' + e.message + '</div>';
+  }
+}
+
+function render(d) {
+  document.getElementById('dashboard-content').innerHTML = `
+    <div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-4">
+      <div>
+        <div class="section-eyebrow mb-1">Your impact</div>
+        <h1 class="fs-2 mb-0">Welcome back, ${d.fullName.split(' ')[0]}</h1>
+      </div>
+      <a href="/create-listing.html" class="btn btn-amber">+ Post food</a>
+    </div>
+
+    <!-- Trust score -->
+    <div class="sb-card p-4 mb-4">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <div class="fw-semibold">Trust score</div>
+        <div class="mono fw-bold fs-5 text-forest">${d.trustScore.toFixed(0)}<span class="small text-muted">/100</span></div>
+      </div>
+      <div class="trust-bar"><div class="trust-fill" style="width:${d.trustScore}%"></div></div>
+      <div class="small text-muted mt-2">Based on your donation and pickup history.</div>
+    </div>
+
+    <!-- Stats strip -->
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-md-3"><div class="sb-card stat-card"><div class="num">${d.mealsShared}</div><div class="lbl">Meals shared</div></div></div>
+      <div class="col-6 col-md-3"><div class="sb-card stat-card"><div class="num">${d.mealsReceived}</div><div class="lbl">Meals received</div></div></div>
+      <div class="col-6 col-md-3"><div class="sb-card stat-card"><div class="num">${(d.estimatedCo2SavedKg || 0).toFixed(1)}<span style="font-size:1rem">kg</span></div><div class="lbl">CO₂ saved</div></div></div>
+      <div class="col-6 col-md-3"><div class="sb-card stat-card"><div class="num">${Math.round((d.estimatedWaterSavedLiters || 0) / 1000)}<span style="font-size:1rem">kL</span></div><div class="lbl">Water saved</div></div></div>
+    </div>
+
+    <div class="row g-4">
+      <!-- My active listings -->
+      <div class="col-md-6">
+        <div class="d-flex justify-content-between mb-3">
+          <h2 class="fs-5 mb-0">My active listings</h2>
+          <a href="/create-listing.html" class="small text-forest">+ Post new</a>
+        </div>
+        ${d.myActiveListings && d.myActiveListings.length ? d.myActiveListings.map(l => `
+          <div class="sb-card p-3 mb-2">
+            <div class="d-flex justify-content-between">
+              <a href="/listing.html?id=${l.listingId}" class="fw-semibold text-reset">${l.title}</a>
+              ${foodTypeStamp(l.foodType)}
+            </div>
+            <div class="small text-muted">${l.status} · Serves ${l.servings} · <span class="mono text-amber">${timeRemainingLabel(l.expiryTime)}</span></div>
+          </div>`).join('') : '<div class="text-muted small">No active listings. <a href="/create-listing.html">Post one now</a>.</div>'}
+      </div>
+
+      <!-- My active reservations -->
+      <div class="col-md-6">
+        <div class="mb-3"><h2 class="fs-5 mb-0">My reservations</h2></div>
+        ${d.myActiveReservations && d.myActiveReservations.length ? d.myActiveReservations.map(r => `
+          <div class="sb-card p-3 mb-2">
+            <a href="/listing.html?id=${r.listingId}" class="fw-semibold text-reset d-block">${r.listingTitle}</a>
+            <div class="small text-muted">From: ${r.donorName} · ${r.status}</div>
+            <div class="mono small fw-bold mt-1">Code: ${r.pickupCode}</div>
+            ${r.qrCodeBase64 ? `<img src="data:image/png;base64,${r.qrCodeBase64}" style="width:80px; margin-top:6px; border-radius:6px;">` : ''}
+          </div>`).join('') : '<div class="text-muted small">No active reservations. <a href="/browse.html">Browse nearby food</a>.</div>'}
+      </div>
+    </div>
+
+    <!-- Rate section -->
+    <div class="sb-card p-4 mt-4" id="rate-section">
+      <h2 class="fs-5 mb-3">Pending ratings</h2>
+      <div id="rate-content" class="text-muted small">Loading…</div>
+    </div>`;
+
+  loadPendingRatings();
+}
+
+async function loadPendingRatings() {
+  try {
+    const reservations = await api('/reservations/mine');
+    const userId = Auth.getUser().userId;
+    const rateSection = document.getElementById('rate-content');
+
+    const pickedUp = reservations.filter(r => r.status === 'PICKED_UP');
+    if (pickedUp.length === 0) { rateSection.textContent = 'Nothing to rate yet.'; return; }
+
+    rateSection.innerHTML = pickedUp.map(r => `
+      <div class="d-flex align-items-center justify-content-between mb-2 flex-wrap gap-2">
+        <span>${r.listingTitle} (from ${r.donorName})</span>
+        <div class="d-flex gap-1" id="stars-${r.reservationId}">
+          ${[1,2,3,4,5].map(s => `<button class="btn btn-sm btn-outline-secondary py-0 px-2 star-btn"
+            data-rid="${r.reservationId}" data-star="${s}">★${s}</button>`).join('')}
+        </div>
+      </div>`).join('');
+
+    document.querySelectorAll('.star-btn').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const rid = btn.dataset.rid;
+        const stars = parseInt(btn.dataset.star);
+        try {
+          await api('/ratings', { method: 'POST', body: JSON.stringify({ reservationId: parseInt(rid), stars }) });
+          document.getElementById('stars-' + rid).innerHTML =
+            `<span class="small text-forest fw-semibold">Rated ${stars}★ — thanks!</span>`;
+        } catch (e) {
+          if (e.message && e.message.toLowerCase().includes('already')) {
+            document.getElementById('stars-' + rid).innerHTML = '<span class="small text-muted">Already rated.</span>';
+          } else {
+            showToast(e.message, 'error');
+          }
+        }
+      });
+    });
+  } catch (e) {
+    document.getElementById('rate-content').textContent = 'Could not load ratings.';
+  }
+}
+
+loadDashboard();
+</script>
+</body>
+</html>

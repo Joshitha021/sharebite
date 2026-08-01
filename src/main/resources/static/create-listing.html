@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Post food — ShareBite</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link href="/css/style.css" rel="stylesheet">
+<style>
+  #pin-map { height: 240px; border-radius: var(--radius-md); }
+</style>
+</head>
+<body>
+
+<nav class="sb-nav">
+  <div class="container d-flex justify-content-between align-items-center">
+    <a href="/index.html" class="brand">Share<span>Bite</span></a>
+    <div id="sb-nav-right" class="d-flex align-items-center"></div>
+  </div>
+</nav>
+
+<div class="container py-4" style="max-width:640px;">
+  <div class="section-eyebrow mb-1">Share food</div>
+  <h1 class="fs-2 mb-4">Post a new listing</h1>
+
+  <div class="sb-card p-4">
+    <form id="create-form">
+      <div class="mb-3">
+        <label class="form-label fw-semibold">Title <span class="text-danger">*</span></label>
+        <input type="text" class="form-control" id="title" placeholder="e.g. Leftover biryani (serves 3)" required maxlength="150">
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label fw-semibold">Description</label>
+        <textarea class="form-control" id="description" rows="3" placeholder="What is it, how fresh, any details for the reserver?"></textarea>
+      </div>
+
+      <div class="row g-3 mb-3">
+        <div class="col-6">
+          <label class="form-label fw-semibold">Food type <span class="text-danger">*</span></label>
+          <select class="form-select" id="foodType" required>
+            <option value="VEG">Veg</option>
+            <option value="NON_VEG">Non-Veg</option>
+            <option value="VEGAN">Vegan</option>
+          </select>
+        </div>
+        <div class="col-6">
+          <label class="form-label fw-semibold">Servings <span class="text-danger">*</span></label>
+          <input type="number" class="form-control" id="servings" min="1" value="2" required>
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label fw-semibold">Allergens (optional)</label>
+        <input type="text" class="form-control" id="allergens" placeholder="e.g. nuts, dairy, gluten">
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label fw-semibold">Expiry time <span class="text-danger">*</span></label>
+        <input type="datetime-local" class="form-control" id="expiryTime" required>
+        <div class="form-text">Food must be collected before this time.</div>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label fw-semibold">Pickup address <span class="text-danger">*</span></label>
+        <input type="text" class="form-control" id="pickupAddress" placeholder="e.g. Gate 2, MVJ College, Whitefield" required>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label fw-semibold">Pickup instructions</label>
+        <input type="text" class="form-control" id="pickupInstructions" placeholder="e.g. Call me when you arrive, I'll come down">
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label fw-semibold">Pin location on map <span class="text-danger">*</span></label>
+        <div id="pin-map" class="mb-1"></div>
+        <div class="form-text small" id="pin-label">Click the map to pin your pickup location.</div>
+      </div>
+
+      <div class="mb-4">
+        <label class="form-label fw-semibold">Photo (optional)</label>
+        <input type="file" class="form-control" id="photo" accept="image/*">
+        <div class="form-text">Max 5 MB. One photo is enough.</div>
+      </div>
+
+      <button type="submit" class="btn btn-amber w-100 fw-bold" id="submit-btn">Post listing</button>
+    </form>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="/js/api.js"></script>
+<script>
+Auth.requireLogin();
+
+// Default expiry: 2 hours from now
+const defaultExpiry = new Date(Date.now() + 2 * 3600000);
+document.getElementById('expiryTime').value = defaultExpiry.toISOString().slice(0, 16);
+
+let pinnedLat = null, pinnedLng = null;
+let pinMarker = null;
+const defaultLat = 12.9716, defaultLng = 77.5946;
+
+const map = L.map('pin-map').setView([defaultLat, defaultLng], 14);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+
+// Try to center on user
+if (navigator.geolocation) {
+  navigator.geolocation.getCurrentPosition(pos => {
+    map.setView([pos.coords.latitude, pos.coords.longitude], 15);
+  });
+}
+
+map.on('click', (e) => {
+  pinnedLat = e.latlng.lat;
+  pinnedLng = e.latlng.lng;
+  if (pinMarker) map.removeLayer(pinMarker);
+  pinMarker = L.marker([pinnedLat, pinnedLng]).addTo(map).bindPopup('Pickup here').openPopup();
+  document.getElementById('pin-label').textContent =
+    `Pinned: ${pinnedLat.toFixed(5)}, ${pinnedLng.toFixed(5)}`;
+});
+
+document.getElementById('create-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  if (!pinnedLat || !pinnedLng) {
+    showToast('Please click the map to pin your pickup location.', 'error');
+    return;
+  }
+
+  const btn = document.getElementById('submit-btn');
+  btn.disabled = true; btn.textContent = 'Posting…';
+
+  let imageUrls = [];
+
+  // Upload photo first if provided
+  const photoFile = document.getElementById('photo').files[0];
+  if (photoFile) {
+    const formData = new FormData();
+    formData.append('file', photoFile);
+    try {
+      const uploadRes = await api('/uploads/image', { method: 'POST', body: formData });
+      if (uploadRes && uploadRes.imageUrl) imageUrls.push(uploadRes.imageUrl);
+    } catch (err) {
+      showToast('Image upload failed: ' + err.message, 'error');
+      btn.disabled = false; btn.textContent = 'Post listing';
+      return;
+    }
+  }
+
+  try {
+    const payload = {
+      title: document.getElementById('title').value,
+      description: document.getElementById('description').value,
+      foodType: document.getElementById('foodType').value,
+      servings: parseInt(document.getElementById('servings').value),
+      allergens: document.getElementById('allergens').value || null,
+      pickupAddress: document.getElementById('pickupAddress').value,
+      pickupInstructions: document.getElementById('pickupInstructions').value || null,
+      latitude: pinnedLat,
+      longitude: pinnedLng,
+      expiryTime: new Date(document.getElementById('expiryTime').value).toISOString(),
+      imageUrls: imageUrls
+    };
+
+    const listing = await api('/listings', { method: 'POST', body: JSON.stringify(payload) });
+    showToast('Listing posted!');
+    window.location.href = '/listing.html?id=' + listing.listingId;
+  } catch (err) {
+    showToast(err.message, 'error');
+    btn.disabled = false; btn.textContent = 'Post listing';
+  }
+});
+</script>
+</body>
+</html>

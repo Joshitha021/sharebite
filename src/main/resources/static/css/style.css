@@ -1,0 +1,236 @@
+/* ============================================================
+   ShareBite Design Tokens
+   Palette: forest greens (trust, sustainability) + warm turmeric
+   amber (food, warmth, "still good to eat"). Cream paper background
+   evokes a farmers-market chalkboard rather than a generic SaaS dash.
+   Display face: Fraunces (warm, editorial serif with personality)
+   Body face: Inter. Data/timer face: JetBrains Mono (the countdown
+   ring is our signature element).
+   ============================================================ */
+
+:root {
+    /* Color */
+    --color-forest-900: #14261c;
+    --color-forest-700: #1b4332;
+    --color-moss-500: #3f7d58;
+    --color-moss-300: #8fbf9f;
+    --color-sage-100: #e4ecdf;
+    --color-amber-500: #e2971f;
+    --color-amber-600: #c97f12;
+    --color-cream-100: #faf6ee;
+    --color-cream-200: #f2ead9;
+    --color-charcoal-900: #22271f;
+    --color-charcoal-600: #565f52;
+    --color-danger: #b3452f;
+    --color-white: #ffffff;
+
+    /* Type */
+    --font-display: 'Fraunces', 'Georgia', serif;
+    --font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-mono: 'JetBrains Mono', 'Courier New', monospace;
+
+    /* Layout */
+    --radius-sm: 6px;
+    --radius-md: 12px;
+    --radius-lg: 22px;
+    --shadow-card: 0 2px 14px rgba(20, 38, 28, 0.08);
+    --shadow-card-hover: 0 8px 28px rgba(20, 38, 28, 0.14);
+    --border-hairline: 1px solid rgba(20, 38, 28, 0.12);
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--color-cream-100);
+    color: var(--color-charcoal-900);
+    font-family: var(--font-body);
+    font-size: 16px;
+    line-height: 1.55;
+}
+
+h1, h2, h3, h4, .display {
+    font-family: var(--font-display);
+    font-weight: 600;
+    color: var(--color-forest-900);
+    letter-spacing: -0.01em;
+}
+
+a { color: var(--color-forest-700); text-decoration: none; }
+a:hover { color: var(--color-amber-600); }
+
+.mono { font-family: var(--font-mono); letter-spacing: 0.02em; }
+
+/* ---------- Nav ---------- */
+.sb-nav {
+    background: var(--color-forest-700);
+    padding: 14px 0;
+}
+.sb-nav .brand {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.5rem;
+    color: var(--color-cream-100);
+}
+.sb-nav .brand span { color: var(--color-amber-500); }
+.sb-nav .nav-link {
+    color: rgba(250, 246, 238, 0.85) !important;
+    font-weight: 500;
+    margin-left: 6px;
+}
+.sb-nav .nav-link:hover, .sb-nav .nav-link.active { color: var(--color-amber-500) !important; }
+.sb-nav .btn-nav-cta {
+    background: var(--color-amber-500);
+    color: var(--color-forest-900);
+    font-weight: 600;
+    border-radius: var(--radius-sm);
+    padding: 8px 18px;
+    border: none;
+}
+.sb-nav .btn-nav-cta:hover { background: var(--color-amber-600); color: var(--color-white); }
+
+/* ---------- Buttons ---------- */
+.btn-forest {
+    background: var(--color-forest-700);
+    color: var(--color-cream-100);
+    border: none;
+    border-radius: var(--radius-sm);
+    font-weight: 600;
+    padding: 10px 22px;
+}
+.btn-forest:hover { background: var(--color-forest-900); color: var(--color-white); }
+
+.btn-amber {
+    background: var(--color-amber-500);
+    color: var(--color-forest-900);
+    border: none;
+    border-radius: var(--radius-sm);
+    font-weight: 700;
+    padding: 10px 22px;
+}
+.btn-amber:hover { background: var(--color-amber-600); }
+
+.btn-outline-forest {
+    background: transparent;
+    border: 1.5px solid var(--color-forest-700);
+    color: var(--color-forest-700);
+    border-radius: var(--radius-sm);
+    font-weight: 600;
+    padding: 9px 20px;
+}
+.btn-outline-forest:hover { background: var(--color-forest-700); color: var(--color-cream-100); }
+
+/* ---------- Cards ---------- */
+.sb-card {
+    background: var(--color-white);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-card);
+    border: var(--border-hairline);
+    transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+.sb-card:hover { box-shadow: var(--shadow-card-hover); transform: translateY(-2px); }
+
+.form-control, .form-select {
+    border-radius: var(--radius-sm);
+    border: var(--border-hairline);
+    padding: 10px 14px;
+}
+.form-control:focus, .form-select:focus {
+    border-color: var(--color-moss-500);
+    box-shadow: 0 0 0 3px rgba(63, 125, 88, 0.18);
+}
+
+/* ---------- Signature: hand-stamped tag ---------- */
+.sb-stamp {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1.5px dashed currentColor;
+}
+.sb-stamp.veg { color: var(--color-moss-500); }
+.sb-stamp.non-veg { color: var(--color-danger); }
+.sb-stamp.vegan { color: var(--color-forest-700); }
+
+/* ---------- Signature: expiry ring (countdown) ---------- */
+.expiry-ring {
+    position: relative;
+    width: 56px;
+    height: 56px;
+    flex-shrink: 0;
+}
+.expiry-ring svg { transform: rotate(-90deg); }
+.expiry-ring circle.track { stroke: var(--color-sage-100); fill: none; stroke-width: 5; }
+.expiry-ring circle.progress {
+    stroke: var(--color-amber-500);
+    fill: none;
+    stroke-width: 5;
+    stroke-linecap: round;
+    transition: stroke-dashoffset 1s linear, stroke 0.3s ease;
+}
+.expiry-ring.urgent circle.progress { stroke: var(--color-danger); }
+.expiry-ring .label {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    font-weight: 700;
+    color: var(--color-charcoal-900);
+}
+
+/* ---------- Hero ---------- */
+.sb-hero {
+    background: linear-gradient(180deg, var(--color-sage-100) 0%, var(--color-cream-100) 100%);
+    border-bottom: var(--border-hairline);
+}
+.sb-hero h1 {
+    font-size: clamp(2.2rem, 4vw, 3.4rem);
+    line-height: 1.08;
+}
+.sb-hero .lede {
+    font-size: 1.15rem;
+    color: var(--color-charcoal-600);
+    max-width: 46ch;
+}
+.sb-hero .stat-strip {
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    color: var(--color-forest-700);
+    border-top: var(--border-hairline);
+    padding-top: 14px;
+}
+
+/* ---------- Utility ---------- */
+.text-forest { color: var(--color-forest-700); }
+.text-amber { color: var(--color-amber-600); }
+.bg-sage { background: var(--color-sage-100); }
+.section-eyebrow {
+    font-family: var(--font-mono);
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    font-size: 0.75rem;
+    color: var(--color-moss-500);
+    font-weight: 700;
+}
+
+footer.sb-footer {
+    background: var(--color-forest-900);
+    color: rgba(250, 246, 238, 0.7);
+    padding: 40px 0 24px;
+    font-size: 0.9rem;
+}
+footer.sb-footer a { color: var(--color-amber-500); }
+
+@media (prefers-reduced-motion: reduce) {
+    .sb-card, .expiry-ring circle.progress { transition: none; }
+}

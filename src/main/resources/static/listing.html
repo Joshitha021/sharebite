@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Listing — ShareBite</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link href="/css/style.css" rel="stylesheet">
+<style>
+#pickup-map { height: 220px; border-radius: var(--radius-md); }
+.chat-box { height: 300px; overflow-y: auto; background: var(--color-cream-100); border-radius: var(--radius-md); padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+.chat-msg { max-width: 78%; padding: 8px 14px; border-radius: 14px; font-size: 0.9rem; line-height: 1.45; }
+.chat-msg.mine { align-self: flex-end; background: var(--color-forest-700); color: var(--color-cream-100); border-bottom-right-radius: 4px; }
+.chat-msg.theirs { align-self: flex-start; background: var(--color-white); border: var(--border-hairline); border-bottom-left-radius: 4px; }
+.chat-msg .sender { font-size: 0.72rem; font-weight: 700; margin-bottom: 2px; opacity: 0.7; }
+</style>
+</head>
+<body>
+
+<nav class="sb-nav">
+  <div class="container d-flex justify-content-between align-items-center">
+    <a href="/index.html" class="brand">Share<span>Bite</span></a>
+    <div id="sb-nav-right" class="d-flex align-items-center"></div>
+  </div>
+</nav>
+
+<div class="container py-4" style="max-width:860px;">
+  <a href="/browse.html" class="text-muted small">&larr; Back to browse</a>
+
+  <div id="listing-content" class="mt-3">
+    <p class="text-muted">Loading listing…</p>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="/js/api.js"></script>
+<script>
+const params = new URLSearchParams(location.search);
+const listingId = params.get('id');
+let listing = null;
+let reservation = null;
+let chatMap = null;
+let chatInterval = null;
+
+async function loadListing() {
+  try {
+    listing = await api('/listings/' + listingId);
+    render();
+  } catch (e) {
+    document.getElementById('listing-content').innerHTML =
+      '<div class="alert alert-danger">Could not load listing: ' + e.message + '</div>';
+  }
+}
+
+function render() {
+  const user = Auth.getUser();
+  const isExpired = new Date(listing.expiryTime) < new Date();
+  const isOwner = user && listing.donorId == user.userId;
+  const img = listing.imageUrls && listing.imageUrls[0];
+
+  document.getElementById('listing-content').innerHTML = `
+    <div class="row g-4">
+      <div class="col-md-7">
+        <div style="height:260px;border-radius:var(--radius-md);background:${img ? `url(${img}) center/cover no-repeat` : 'var(--color-sage-100)'};margin-bottom:20px;"></div>
+        <div class="d-flex align-items-center gap-3 mb-2">
+          <div id="expiry-ring-wrap"></div>
+          <div>
+            <h1 class="fs-3 mb-0">${listing.title}</h1>
+            <div class="small text-muted">${listing.donorName} · Trust: ${listing.donorTrustScore}/100</div>
+          </div>
+          ${foodTypeStamp(listing.foodType)}
+        </div>
+        <p class="mt-2">${listing.description || '<em class="text-muted">No description provided.</em>'}</p>
+        <ul class="list-unstyled small text-muted mb-0">
+          <li>🍽️ Serves <strong>${listing.servings}</strong></li>
+          ${listing.allergens ? `<li>⚠️ Allergens: <strong>${listing.allergens}</strong></li>` : ''}
+          <li>📍 ${listing.pickupAddress}</li>
+          ${listing.pickupInstructions ? `<li>📝 ${listing.pickupInstructions}</li>` : ''}
+        </ul>
+      </div>
+
+      <div class="col-md-5">
+        <div class="sb-card p-4 mb-3">
+          <div class="fw-semibold mb-2">Status: <span class="text-${listing.status === 'AVAILABLE' ? 'forest' : 'muted'}">${listing.status}</span></div>
+          ${renderActionButtons(user, isExpired, isOwner)}
+        </div>
+
+        <div class="sb-card p-3 mb-3">
+          <div class="small fw-semibold mb-2">Pickup location</div>
+          <div id="pickup-map"></div>
+        </div>
+
+        <div id="chat-section" class="sb-card p-3 d-none">
+          <div class="small fw-semibold mb-2">Chat with ${isOwner ? 'reserver' : 'donor'}</div>
+          <div class="chat-box" id="chat-box"></div>
+          <div class="d-flex gap-2 mt-2">
+            <input type="text" class="form-control form-control-sm" id="chat-input" placeholder="Type a message…">
+            <button class="btn btn-forest btn-sm" id="chat-send">Send</button>
+          </div>
+        </div>
+
+        <div id="qr-section" class="sb-card p-3 text-center d-none">
+          <div class="small fw-semibold mb-2">Show this to the donor at pickup</div>
+          <img id="qr-img" src="" alt="QR Code" style="width:160px; height:160px;">
+          <div class="mono fw-bold mt-2" id="pickup-code-display"></div>
+        </div>
+
+        <div id="confirm-pickup-section" class="sb-card p-3 d-none">
+          <div class="small fw-semibold mb-2">Enter pickup code from the reserver</div>
+          <div class="d-flex gap-2">
+            <input type="text" class="form-control mono" id="pickup-code-input" placeholder="6-digit code" maxlength="6">
+            <button class="btn btn-amber" id="confirm-btn">Confirm</button>
+          </div>
+        </div>
+      </div>
+    </div>`;
+
+  renderExpiryRing(document.getElementById('expiry-ring-wrap'), listing.expiryTime, listing.createdAt);
+
+  // Map
+  const m = L.map('pickup-map').setView([listing.latitude, listing.longitude], 15);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(m);
+  L.marker([listing.latitude, listing.longitude]).addTo(m).bindPopup(listing.pickupAddress).openPopup();
+
+  wireButtons(user, isOwner);
+}
+
+function renderActionButtons(user, isExpired, isOwner) {
+  if (!user) return `<a href="/login.html" class="btn btn-forest w-100">Log in to reserve</a>`;
+  if (isExpired || listing.status === 'EXPIRED') return `<div class="text-muted text-center small">This listing has expired.</div>`;
+  if (listing.status === 'PICKED_UP') return `<div class="text-muted text-center small">Already picked up. Thanks for sharing!</div>`;
+  if (isOwner && listing.status === 'RESERVED') return `<button class="btn btn-amber w-100" id="show-confirm-btn">Enter pickup code</button>`;
+  if (isOwner) return `<div class="text-muted small text-center">This is your listing.</div>`;
+  if (listing.status === 'RESERVED') return `<div class="text-muted small text-center">Reserved by someone else.</div>`;
+  return `<button class="btn btn-amber w-100 fw-bold" id="reserve-btn">Reserve this food</button>`;
+}
+
+function wireButtons(user, isOwner) {
+  const reserveBtn = document.getElementById('reserve-btn');
+  if (reserveBtn) {
+    reserveBtn.addEventListener('click', async () => {
+      if (!Auth.isLoggedIn()) { window.location.href = '/login.html'; return; }
+      reserveBtn.disabled = true; reserveBtn.textContent = 'Reserving…';
+      try {
+        reservation = await api('/reservations/listings/' + listingId, { method: 'POST' });
+        showToast('Reserved! Show your QR or code at pickup.');
+        showQrSection();
+        loadChatSection(reservation.reservationId);
+        listing.status = 'RESERVED';
+      } catch (e) {
+        showToast(e.message, 'error');
+        reserveBtn.disabled = false; reserveBtn.textContent = 'Reserve this food';
+      }
+    });
+  }
+
+  const showConfirmBtn = document.getElementById('show-confirm-btn');
+  if (showConfirmBtn) {
+    showConfirmBtn.addEventListener('click', () => {
+      document.getElementById('confirm-pickup-section').classList.remove('d-none');
+    });
+    loadChatSection(null, true);
+  }
+
+  const confirmBtn = document.getElementById('confirm-btn');
+  if (confirmBtn) {
+    confirmBtn.addEventListener('click', async () => {
+      const code = document.getElementById('pickup-code-input').value.trim();
+      if (!code) { showToast('Enter the pickup code', 'error'); return; }
+      const resId = reservation ? reservation.reservationId : await getActiveReservationId();
+      if (!resId) { showToast('No active reservation found', 'error'); return; }
+      try {
+        await api('/reservations/' + resId + '/confirm-pickup', {
+          method: 'POST',
+          body: JSON.stringify({ pickupCode: code })
+        });
+        showToast('Pickup confirmed! Rate the experience from your dashboard.');
+        document.getElementById('confirm-pickup-section').classList.add('d-none');
+      } catch (e) { showToast(e.message, 'error'); }
+    });
+  }
+}
+
+async function getActiveReservationId() {
+  try {
+    const res = await api('/reservations/for-my-listings');
+    const active = res.find(r => r.listingId == listingId && r.status === 'CONFIRMED');
+    return active ? active.reservationId : null;
+  } catch (e) { return null; }
+}
+
+function showQrSection() {
+  if (!reservation) return;
+  const sec = document.getElementById('qr-section');
+  sec.classList.remove('d-none');
+  document.getElementById('qr-img').src = 'data:image/png;base64,' + reservation.qrCodeBase64;
+  document.getElementById('pickup-code-display').textContent = 'Code: ' + reservation.pickupCode;
+}
+
+async function loadChatSection(reservationId, asDonor = false) {
+  document.getElementById('chat-section').classList.remove('d-none');
+
+  let resId = reservationId;
+  if (!resId && asDonor) {
+    resId = await getActiveReservationId();
+  }
+  if (!resId) return;
+
+  const fetchMessages = async () => {
+    try {
+      const msgs = await api('/chat/' + resId + '/messages');
+      const box = document.getElementById('chat-box');
+      const userId = Auth.getUser().userId;
+      box.innerHTML = msgs.map(m => `
+        <div class="chat-msg ${m.senderId == userId ? 'mine' : 'theirs'}">
+          <div class="sender">${m.senderName}</div>
+          ${m.content}
+        </div>`).join('');
+      box.scrollTop = box.scrollHeight;
+    } catch (_) {}
+  };
+
+  fetchMessages();
+  if (chatInterval) clearInterval(chatInterval);
+  chatInterval = setInterval(fetchMessages, 4000);
+
+  document.getElementById('chat-send').addEventListener('click', async () => {
+    const input = document.getElementById('chat-input');
+    const content = input.value.trim();
+    if (!content) return;
+    input.value = '';
+    try {
+      await api('/chat/' + resId + '/messages', {
+        method: 'POST', body: JSON.stringify({ content })
+      });
+      fetchMessages();
+    } catch (e) { showToast(e.message, 'error'); }
+  });
+
+  document.getElementById('chat-input').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') document.getElementById('chat-send').click();
+  });
+}
+
+loadListing();
+</script>
+</body>
+</html>
