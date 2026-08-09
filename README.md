@@ -1,273 +1,205 @@
-# 🍽️ ShareBite - Community Food Sharing Platform
+# 🍽️ ShareBite — Community Food Sharing Platform
 
-<p align="center">
-  <b>Reducing food waste by connecting food donors with nearby people in need.</b>
-</p>
+ShareBite is a full-stack community food-sharing platform designed to reduce food waste by connecting people and organizations with surplus food to nearby users who can collect it before it expires.
+
+Donors can create food listings with expiry times and pickup details, while receivers can discover nearby food, reserve it, communicate with donors, and complete pickup using a secure pickup code / QR code.
 
 ---
 
 ## 📌 Overview
 
-ShareBite is a full-stack community-driven food sharing platform that helps reduce food waste by allowing individuals, students, restaurants, cafés, and event organizers to share surplus food with nearby users.
+Food waste is a major problem, while many people still struggle to access affordable food.
 
-The platform enables donors to post available food before it expires, while receivers can browse nearby listings, reserve food, communicate with donors, and confirm pickup.
+ShareBite provides a simple platform where:
+
+- Individuals, students, restaurants, cafés, and event organizers can share surplus food.
+- Nearby users can discover available food.
+- Receivers can reserve food before it expires.
+- Donors and receivers can communicate through the platform.
+- Pickup can be verified using a pickup code / QR code.
+- Users can build trust through completed transactions and ratings.
 
 ---
 
-## 🚀 Features
+# 🚀 Features
 
-### 👤 User Management
-- User Registration & Login
-- JWT Authentication
-- Secure Password Encryption (BCrypt)
-- User Roles (Donor / Receiver / Admin)
-- Profile Management
+## 👤 User Management
 
-### 🍱 Food Listings
-- Create Food Listings
-- Edit/Delete Listings
-- Upload Multiple Food Images
-- Food Category (Veg / Non-Veg / Vegan)
-- Servings Count
-- Pickup Instructions
-- Expiry Time
-- Listing Status
+- User registration and login
+- JWT-based authentication
+- BCrypt password encryption
+- Donor and Receiver roles
+- Admin role support
+- Profile management
+- Secure session handling
 
-### 📍 Location-Based Search
-- Nearby Food Discovery
-- Location Coordinates
-- Distance Calculation
-- Nearby Listings within Radius
+---
 
-### 🤝 Reservation System
-- Reserve Food
-- Reservation Status Tracking
-- Pickup Confirmation
-- Reservation History
+## 🍱 Food Listings
 
-### ⭐ Trust & Rating
-- User Ratings
-- Trust Score
-- Activity History
+- Create food listings
+- Edit food listings
+- Delete/cancel listings
+- Multiple food image support
+- Food categories:
+  - Veg
+  - Non-Veg
+  - Vegan
+- Servings count
+- Food description
+- Allergen information
+- Pickup address
+- Pickup instructions
+- Expiry time validation
+- Listing status management
 
-### 💬 Communication
-- Notifications
-- Messaging System
-- Food Pickup Updates
+---
 
-### 🛡️ Security
-- Spring Security
-- JWT Authentication
-- Role-Based Authorization
-- Secure REST APIs
+## 📍 Location-Based Food Discovery
+
+- Capture user's current location
+- Store latitude and longitude
+- Find nearby available food
+- Radius-based search
+- Distance calculation
+- Sort listings by distance
+
+---
+
+## 🤝 Reservation System
+
+- Reserve available food
+- Reservation status tracking
+- Prevent duplicate reservations
+- Reservation cancellation
+- Receiver reservation history
+- Donor reservation management
+- Pickup confirmation
+
+### 🔐 Pickup Verification
+
+- Unique pickup code generated for reservations
+- QR code generation
+- Donor can confirm pickup using the pickup code
+- Reservation status changes after successful pickup
+
+---
+
+## 📊 Dashboard
+
+The dashboard provides an overview of the user's ShareBite activity.
+
+### Statistics
+
+- Meals shared
+- Meals received
+- Estimated CO₂ saved
+- Estimated water saved
+- Trust score
+
+### Activity
+
+- Active food listings
+- Active reservations
+- Food shared history
+- Food received history
+- Pending ratings
+
+---
+
+## ⭐ Trust & Rating System
+
+- Rate completed food-sharing transactions
+- 1–5 star ratings
+- User average rating
+- Trust score
+- Duplicate rating prevention
+- Ratings available only after pickup completion
+- Rating notifications
+
+---
+
+## 💬 Communication & Notifications
+
+- Donor-receiver messaging
+- Reservation notifications
+- Pickup-related notifications
+- Rating notifications
+- User notification history
+
+---
+
+## 🛡️ Security
+
+ShareBite uses Spring Security and JWT-based authentication.
+
+Security features include:
+
+- JWT authentication
+- BCrypt password hashing
+- Role-based authorization
+- Protected REST APIs
+- Authentication filters
+- CORS configuration
+- Input validation
+- Duplicate transaction protection
 
 ---
 
 # 🛠️ Tech Stack
 
 ## Backend
-- Java 23
+
+- Java
 - Spring Boot
 - Spring Security
 - Spring Data JPA
 - Hibernate
+- REST APIs
+- JWT
 - Maven
-- JWT Authentication
+- Lombok
 
 ## Frontend
+
 - HTML5
 - CSS3
 - JavaScript
 - Bootstrap 5
 
 ## Database
+
 - MySQL
 
-## Build Tool
-- Maven
+## Libraries
 
-## IDE
+- JJWT — JWT authentication
+- ZXing — QR code generation
+
+## Development Tools
+
 - IntelliJ IDEA
+- MySQL Workbench
+- Git
+- GitHub
 
 ---
 
-# 📂 Project Structure
+# 🏗️ Architecture
 
-```
-sharebite
-│
-├── src
-│   ├── main
-│   │   ├── java
-│   │   │   └── com.sharebite
-│   │   │       ├── config
-│   │   │       ├── controller
-│   │   │       ├── dto
-│   │   │       ├── entity
-│   │   │       ├── repository
-│   │   │       ├── security
-│   │   │       ├── service
-│   │   │       ├── util
-│   │   │       └── ShareBiteApplication.java
-│   │   │
-│   │   └── resources
-│   │       ├── static
-│   │       ├── templates
-│   │       ├── db
-│   │       └── application.properties
-│   │
-│   └── test
-│
-└── pom.xml
-```
+ShareBite follows a layered Spring Boot architecture:
 
----
-
-# 🗄️ Database
-
-Main Tables
-
-- Users
-- Roles
-- Food Listings
-- Food Images
-- Reservations
-- Messages
-- Ratings
-- Notifications
-- Trust Scores
-- Activity History
-- Reports
-
----
-
-# ⚙️ Installation
-
-## Clone Repository
-
-```bash
-git clone https://github.com/YOUR_USERNAME/sharebite.git
-```
-
----
-
-## Navigate
-
-```bash
-cd sharebite
-```
-
----
-
-## Create Database
-
-```sql
-CREATE DATABASE sharebite_db;
-```
-
----
-
-## Configure Database
-
-Update
-
-```
-src/main/resources/application.properties
-```
-
-```
-spring.datasource.username=YOUR_USERNAME
-spring.datasource.password=YOUR_PASSWORD
-```
-
----
-
-## Run
-
-```bash
-mvn clean install
-```
-
-```bash
-mvn spring-boot:run
-```
-
----
-
-Open
-
-```
-http://localhost:8080
-```
-
----
-
-# 🔐 Security
-
-- BCrypt Password Encryption
-- JWT Authentication
-- Spring Security
-- Role-Based Access Control
-- Secure REST APIs
-
----
-
-# 📸 Screenshots
-
-
-
-- Home Page
-- Registration
-- Login
-- Dashboard
-- Food Listings
-- Reservation
-- Profile
-
----
-
-# 🚧 Current Status
-
-This project is under active development.
-
-### Completed
-
-- Spring Boot Setup
-- Authentication Module
-- User Management
-- Food Listing Module
-- Database Design
-- JWT Security
-- REST APIs
-- Frontend Integration
-
- ### In Progress
-
-- Dashboard Enhancements
-- Messaging Module
-- Notification System
-- Image Upload Improvements
-- UI Polish 
-
----
-
-# 🎯 Future Enhancements
-
-- Google Maps Integration
-- Real-Time Chat (WebSocket)
-- Email Notifications
-- AI-Based Food Recommendations
-- QR Code Pickup Verification
-- Mobile Application
-- Cloud Deployment
-- Docker Support
-
----
-
-
-
-# 📄 License
-
-This project is licensed under the MIT License. See the LICENSE file for details.
-
----
+```text
+Frontend
+   │
+   ▼
+REST Controllers
+   │
+   ▼
+Service Layer
+   │
+   ▼
+Repository Layer
+   │
+   ▼
+MySQL Database
