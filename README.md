@@ -184,22 +184,8 @@ Security features include:
 - GitHub
 
 ---
+---
 
-# 🏗️ Architecture
+## 📄 License
 
-ShareBite follows a layered Spring Boot architecture:
-
-```text
-Frontend
-   │
-   ▼
-REST Controllers
-   │
-   ▼
-Service Layer
-   │
-   ▼
-Repository Layer
-   │
-   ▼
-MySQL Database
+This project is licensed under the MIT License. See the LICENSE file for details.
