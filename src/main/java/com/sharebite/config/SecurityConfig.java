@@ -47,19 +47,29 @@ public class SecurityConfig {
     }
 
     @Bean
-    public AuthenticationManager authenticationManager(AuthenticationConfiguration config) throws Exception {
+    public AuthenticationManager authenticationManager(
+            AuthenticationConfiguration config) throws Exception {
         return config.getAuthenticationManager();
     }
 
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration config = new CorsConfiguration();
-        config.setAllowedOrigins(List.of(allowedOrigins.split(",")));
-        config.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"));
+
+        config.setAllowedOrigins(
+                List.of(allowedOrigins.split(","))
+        );
+
+        config.setAllowedMethods(
+                List.of("GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS")
+        );
+
         config.setAllowedHeaders(List.of("*"));
         config.setAllowCredentials(true);
 
-        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+        UrlBasedCorsConfigurationSource source =
+                new UrlBasedCorsConfigurationSource();
+
         source.registerCorsConfiguration("/**", config);
 
         return source;
@@ -70,45 +80,47 @@ public class SecurityConfig {
 
         http
                 .csrf(csrf -> csrf.disable())
+
                 .cors(cors -> {})
+
                 .sessionManagement(session ->
-                        session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                        session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
+                )
 
                 .authorizeHttpRequests(auth -> auth
 
-                        // Public pages
+                        // Public API
+                        .requestMatchers("/api/auth/**").permitAll()
+
+                        .requestMatchers(
+                                "/api/listings/nearby",
+                                "/api/listings/{id}"
+                        ).permitAll()
+
+                        // Public frontend pages and static files
                         .requestMatchers(
                                 "/",
-                                "/index.html",
-                                "/register.html",
-                                "/login.html",
-                                "/browse.html",
-                                "/about.html",
-                                "/contact.html",
-                                "/error",
-
+                                "/*.html",
                                 "/css/**",
                                 "/js/**",
                                 "/images/**",
-                                "/uploads/**",
-
-                                "/favicon.ico"
+                                "/uploads/**"
                         ).permitAll()
 
-                        // Public APIs
-                        .requestMatchers("/api/auth/**").permitAll()
-                        .requestMatchers("/api/listings/nearby").permitAll()
-                        .requestMatchers("/api/listings/*").permitAll()
+                        // Admin-only
+                        .requestMatchers("/api/admin/**")
+                        .hasRole("ADMIN")
 
-                        // Admin APIs
-                        .requestMatchers("/api/admin/**").hasRole("ADMIN")
-
-                        // Everything else requires login
+                        // Everything else needs authentication
                         .anyRequest().authenticated()
                 )
 
                 .authenticationProvider(authenticationProvider())
-                .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
+
+                .addFilterBefore(
+                        jwtAuthFilter,
+                        UsernamePasswordAuthenticationFilter.class
+                );
 
         return http.build();
     }
